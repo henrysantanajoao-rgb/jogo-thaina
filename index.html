@@ -2,119 +2,325 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Para: Thainá ❤️</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Thainá</title>
     <style>
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
-            /* Remove aquele brilho azul feio que o celular faz ao tocar num botão */
-            -webkit-tap-highlight-color: transparent; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #ffe6e6;
+            background-color: #121212;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
-            margin: 0;
+            color: white;
             overflow: hidden;
+        }
+
+        /* Estilo do Stories do Insta com fundo Vermelho */
+        .phone-container {
+            width: 100vw;
+            height: 100vh;
+            max-width: 400px;
+            max-height: 850px;
+            background: linear-gradient(135deg, #d31027, #ea384d);
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @media (min-width: 500px) {
+            .phone-container {
+                border-radius: 40px;
+                border: 8px solid #222;
+                height: 780px;
+            }
+        }
+
+        /* Header do Insta */
+        .insta-header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .profile-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #555;
+            border: 2px solid #fff;
+        }
+
+        .user-info {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .user-info span {
+            display: block;
+            font-size: 11px;
+            font-weight: normal;
+            opacity: 0.8;
+        }
+
+        /* Telas */
+        .screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
+            animation: fadeIn 0.5s ease;
         }
 
-        .container {
-            background: white;
-            padding: 35px 25px;
-            border-radius: 25px;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
-            width: 85%;
-            max-width: 360px;
+        .screen.active {
+            display: flex;
         }
 
-        h1 {
-            color: #d63031;
-            font-size: 26px;
-            margin-bottom: 40px;
+        .emoji {
+            font-size: 80px;
+            margin-bottom: 10px;
+            z-index: 2;
+        }
+
+        .balao-pensa {
+            background: #e64a19;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        /* Card de Pergunta Escuro (Estilo Insta) */
+        .card {
+            background: rgba(45, 10, 10, 0.95);
+            border-radius: 20px;
+            padding: 30px 20px;
+            width: 90%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 2;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            text-transform: none;
+            letter-spacing: 0.5px;
             line-height: 1.4;
         }
 
-        .botoes {
+        /* Área dos Botões */
+        .btn-container {
             display: flex;
-            justify-content: space-around;
-            align-items: center;
+            gap: 15px;
+            justify-content: center;
             position: relative;
-            height: 60px;
+            width: 100%;
+            height: 50px;
         }
 
-        button {
-            padding: 15px 35px;
-            font-size: 18px;
-            font-weight: bold;
+        .btn {
+            background: #ff4757;
+            color: white;
             border: none;
-            border-radius: 15px;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 25px;
             cursor: pointer;
-            /* Evita zoom bobo no celular ao clicar rápido */
-            touch-action: manipulation; 
+            text-transform: uppercase;
+            width: 110px;
+            height: 45px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
-        #btn-sim {
-            background-color: #2ecc71;
-            color: white;
-            box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
-        }
-
+        /* Botão Não que foge */
         #btn-nao {
-            background-color: #e74c3c;
-            color: white;
+            background: #444;
             position: absolute;
-            box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
-            /* Faz o botão se mover de forma rápida e fluida */
-            transition: left 0.1s ease, top 0.1s ease; 
+            transition: left 0.1s ease, top 0.1s ease;
+        }
+
+        /* Corações de Fundo */
+        .heart {
+            position: absolute;
+            color: rgba(0, 0, 0, 0.3);
+            font-size: 24px;
+            animation: fall linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Efeito de Fogos */
+        .firework {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+            animation: explode 1s ease-out forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(850px) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--mx), var(--my)) scale(0); opacity: 0; }
         }
     </style>
 </head>
 <body>
 
-    <div class="container" id="conteudo">
-        <h1 id="pergunta">Thainá, quer sair comigo? 🌹</h1>
-        <div class="botoes">
-            <button id="btn-sim" onclick="proximaPergunta()">Sim</button>
-            <!-- Aqui está o segredo: ontouchstart pega o dedo dela assim que encosta -->
-            <button id="btn-nao" ontouchstart="fugir(event)" onmouseover="fugir(event)">Não</button>
+    <div class="phone-container" id="phone-screen">
+        <!-- Header do Insta -->
+        <div class="insta-header">
+            <div class="profile-pic"></div>
+            <div class="user-info">
+                Você
+                <span>Há 19 h</span>
+            </div>
+        </div>
+
+        <!-- TELA 1: O Convite Certo -->
+        <div class="screen active" id="screen1">
+            <div class="emoji">🥺</div>
+            <div class="balao-pensa">Pensa bem...</div>
+            <div class="card">
+                <h2>thaina quer marcar de sair de novo </h2>
+                <div class="btn-container">
+                    <button class="btn" onclick="nextScreen(2)">Sim</button>
+                    <button class="btn" id="btn-nao" onmouseover="fuga()" onclick="fuga()">Não</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TELA 2: A Zoeira -->
+        <div class="screen" id="screen2">
+            <div class="emoji">😏🌹</div>
+            <div class="card">
+                <h2>Você disse sim? 🥺</h2>
+                <p style="margin-bottom: 25px; font-size: 15px; opacity: 0.9; text-transform: none;">
+                    Eu estava esperando você dizer não kkkk
+                </p>
+                <button class="btn" style="width: 100%;" onclick="startFinalScreen()">Próximo 🎯</button>
+            </div>
+        </div>
+
+        <!-- TELA 3: Fogos de Artifício e DM -->
+        <div class="screen" id="screen3">
+            <div class="emoji">🥳✨</div>
+            <div class="card">
+                <h2 style="font-size: 22px; color: #ffeb3b;">BOOOOM! 🎆</h2>
+                <p style="font-size: 16px; font-weight: bold; line-height: 1.5; text-transform: none; margin-top: 10px;">
+                    Ok, marcamos o resto na DM, Thainá Oliveira! 😉👉👈
+                </p>
+            </div>
         </div>
     </div>
 
     <script>
-        function fugir(event) {
-            // Bloqueia o clique real no celular antes do botão mudar de lugar
-            if(event) event.preventDefault(); 
+        let fireworkInterval;
 
+        function nextScreen(screenNum) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen' + screenNum).classList.add('active');
+        }
+
+        // Função corrigida para o botão não fugir para fora do card
+        function fuga() {
             const btnNao = document.getElementById('btn-nao');
+            const card = document.querySelector('.card');
             
-            // Calcula o tamanho da tela do celular dela para o botão não fugir para fora da tela
-            const larguraTela = window.innerWidth - btnNao.offsetWidth - 30;
-            const alturaTela = window.innerHeight - btnNao.offsetHeight - 30;
+            // Limites baseados no tamanho do card
+            const maxX = card.clientWidth - btnNao.clientWidth - 20;
+            const maxY = card.clientHeight - btnNao.clientHeight - 60;
+            
+            const randomX = Math.floor(Math.random() * maxX) - (maxX / 2);
+            const randomY = Math.floor(Math.random() * maxY) - (maxY / 2) + 30;
 
-            // Gera novas coordenadas aleatórias
-            const xAleatorio = Math.max(15, Math.floor(Math.random() * larguraTela));
-            const yAleatorio = Math.max(15, Math.floor(Math.random() * alturaTela));
-
-            // Move o botão instantaneamente
-            btnNao.style.position = 'fixed';
-            btnNao.style.left = xAleatorio + 'px';
-            btnNao.style.top = yAleatorio + 'px';
+            btnNao.style.left = randomX + 'px';
+            btnNao.style.top = randomY + 'px';
         }
 
-        function proximaPergunta() {
-            const conteudo = document.getElementById('conteudo');
-            
-            conteudo.innerHTML = `
-                <h1 style="color: #2ecc71; margin-bottom: 20px;">Eba! Sabia que você ia aceitar, Thainá! 🥰</h1>
-                <p style="font-size: 16px; color: #666; line-height: 1.5;">Me manda uma mensagem no WhatsApp para combinarmos o dia e o lugar!</p>
-            `;
+        function startFinalScreen() {
+            nextScreen(3);
+            fireworkInterval = setInterval(launchFirework, 400);
+            setTimeout(() => clearInterval(fireworkInterval), 8000);
         }
+
+        function launchFirework() {
+            const container = document.getElementById('phone-screen');
+            const colors = ['#ff4757', '#ffea00', '#00ffcc', '#ff00ff', '#00ff00', '#ffffff'];
+            
+            const originX = Math.random() * (container.clientWidth - 100) + 50;
+            const originY = Math.random() * 400 + 150;
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('firework');
+                particle.style.backgroundColor = randomColor;
+                particle.style.left = originX + 'px';
+                particle.style.top = originY + 'px';
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 80 + 40;
+                const moveX = Math.cos(angle) * distance;
+                const moveY = Math.sin(angle) * distance;
+
+                particle.style.setProperty('--mx', `${moveX}px`);
+                particle.style.setProperty('--my', `${moveY}px`);
+
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        function createHearts() {
+            const bg = document.getElementById('phone-screen');
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '🖤';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.top = '-50px';
+                heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                heart.style.animationDelay = (Math.random() * 5) + 's';
+                bg.appendChild(heart);
+            }
+        }
+        createHearts();
     </script>
-
 </body>
 </html>
